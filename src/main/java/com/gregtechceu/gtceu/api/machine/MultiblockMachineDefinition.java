@@ -1,31 +1,27 @@
 package com.gregtechceu.gtceu.api.machine;
 
+import com.gregtechceu.gtceu.api.machine.multiblock.AdditionalDisplayWidgetProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartAppearanceProvider;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartSorter;
 import com.gregtechceu.gtceu.api.multiblock.pattern.IBlockPattern;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 
-import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.value.sync.PanelSyncManager;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.handler.codec.DecoderException;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import org.apache.commons.lang3.function.TriFunction;
 
 import java.util.*;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -60,11 +56,11 @@ public class MultiblockMachineDefinition extends MachineDefinition {
     @Getter
     private final Supplier<ItemStack[]> recoveryItems;
     @Getter
-    private final Function<MultiblockControllerMachine, Comparator<MultiblockPartMachine>> partSorter;
+    private final PartSorter partSorter;
     @Getter
-    private final TriFunction<MultiblockControllerMachine, MultiblockPartMachine, Direction, BlockState> partAppearance;
+    private final PartAppearanceProvider partAppearanceProvider;
     @Getter
-    private final BiFunction<MultiblockControllerMachine, PanelSyncManager, List<IWidget>> additionalDisplay;
+    private final AdditionalDisplayWidgetProvider additionalDisplay;
 
     /** How the structure relates to the main one; structures are alternatives unless they were added as additions. */
     public com.gregtechceu.gtceu.api.multiblock.pattern.StructureKind getStructureKind(String name) {
@@ -133,8 +129,8 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         this.renderWorldPreview = properties.renderMultiblockWorldPreview;
         this.recoveryItems = () -> properties.recoveryItems.stream().map(Supplier::get).flatMap(Arrays::stream)
                 .toArray(ItemStack[]::new);
-        this.partSorter = GTMemoizer.memoizeFunctionWeakIdent(properties.partSorter());
-        this.partAppearance = properties.partAppearance();
+        this.partSorter = properties.partSorter();
+        this.partAppearanceProvider = properties.partAppearanceProvider();
         this.additionalDisplay = properties.additionalDisplay();
     }
 
@@ -148,18 +144,10 @@ public class MultiblockMachineDefinition extends MachineDefinition {
         private final Map<String, com.gregtechceu.gtceu.api.multiblock.pattern.StructureKind> kinds = new java.util.HashMap<>();
         private boolean allowFlip = true;
         private final List<Supplier<ItemStack[]>> recoveryItems = new ArrayList<>();
-        private Function<MultiblockControllerMachine, Comparator<MultiblockPartMachine>> partSorter = (c) -> (a,
-                                                                                                              b) -> 0;
-        private TriFunction<MultiblockControllerMachine, MultiblockPartMachine, Direction, BlockState> partAppearance = (controller,
-                                                                                                                         part,
-                                                                                                                         side) -> controller
-                                                                                                                                 .getDefinition()
-                                                                                                                                 .getAppearance()
-                                                                                                                                 .get();
+        private PartSorter partSorter = PartSorter.DEFAULT;
+        private PartAppearanceProvider partAppearanceProvider = PartAppearanceProvider.DEFAULT;
         private boolean renderMultiblockWorldPreview = true;
         private boolean renderMultiblockXEIPreview = true;
-        private BiFunction<MultiblockControllerMachine, PanelSyncManager, List<IWidget>> additionalDisplay = (m,
-                                                                                                              sm) -> Collections
-                                                                                                                      .emptyList();
+        private AdditionalDisplayWidgetProvider additionalDisplay = AdditionalDisplayWidgetProvider.DEFAULT;
     }
 }
