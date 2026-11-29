@@ -683,7 +683,8 @@ public class MachineLang {
                 "More than just a Multiblock Scanner",
                 "Used to scan onto §fData Orbs§7 and §fData Modules§7.",
                 "Requires §fComputation§7 to work.",
-                "Providing more Computation allows the recipe to run faster.");
+                "Providing more Computation allows the recipe to run faster.",
+                "The §fObject Holder§7 must face the controller.");
         provider.add("gtceu.multiblock.research_station.description",
                 "The Research Station is a multiblock structure used for researching much more complex Assembly Line Research Data. Any Research requiring a Data Orb or Data Module must be scanned in the Research Station. Requires Compute Work Units (CWU/t) to research recipes, which is supplied by High Performance Computing Arrays (HPCAs).");
         provider.add("gtceu.machine.research_station.researching", "Researching.");
@@ -863,7 +864,8 @@ public class MachineLang {
                 "Computation Data Output for Multiblocks");
         provider.add("gtceu.machine.computation_receiver_hatch.tooltip",
                 "Computation Data Input for Multiblocks");
-        provider.add("gtceu.machine.object_holder.tooltip", "Advanced Holding Mechanism for Research Station");
+        provider.add("gtceu.machine.object_holder.tooltip",
+                "Advanced Holding Mechanism for Research Station. Must face the Research Station's controller.");
         provider.add("gtceu.machine.data_access_hatch.missing_research", "Missing Research Data!");
 
         // Multiblock tooltips
