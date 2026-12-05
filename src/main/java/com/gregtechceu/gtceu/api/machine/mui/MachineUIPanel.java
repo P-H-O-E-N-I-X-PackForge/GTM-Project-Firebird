@@ -85,11 +85,11 @@ public class MachineUIPanel extends ModularPanel<MachineUIPanel> {
         if (!machine.getDefinition().getThemeId().equals(ThemeAPI.DEFAULT_ID)) {
             // not always a texture, as after the resources are reloaded: then it is the default one
             themeBackground = ThemeAPI.INSTANCE.getTheme(machine.getDefinition().getThemeId())
-                    .getPanelTheme()
+                    .getPanelThemeEntry()
                     .theme().getBackground() instanceof UITexture texture ? texture : null;
         }
         if (themeBackground == null) {
-            themeBackground = ThemeAPI.INSTANCE.getTheme(settings.getTheme()).getPanelTheme()
+            themeBackground = ThemeAPI.INSTANCE.getTheme(settings.getTheme()).getPanelThemeEntry()
                     .theme().getBackground() instanceof UITexture texture ? texture : null;
         }
 

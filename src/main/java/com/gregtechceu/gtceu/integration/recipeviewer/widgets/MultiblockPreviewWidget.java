@@ -78,6 +78,8 @@ import java.util.function.Consumer;
 @Accessors(chain = true)
 public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidget> {
 
+    private int viewPressed;
+
     @Getter
     private final MultiblockMachineDefinition multiblockDefinition;
 
@@ -174,7 +176,16 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
         for (var variant : variants) variantShown.put(variant.id(), variant.shownByDefault());
         resolveHiddenBlocks();
 
+        // a release only counts when its press landed on the view too: the click that opens the terminal is released
+        // over the new screen, and must not be taken as a click on whichever block is under the cursor
+        IGuiAction.MousePressed trackPress = (ctx, m) -> {
+            viewPressed |= 1 << m;
+            return false;
+        };
         IGuiAction.MouseReleased setBlockOnClick = (ctx, m) -> {
+            boolean pressedHere = (viewPressed & (1 << m)) != 0;
+            viewPressed &= ~(1 << m);
+            if (!pressedHere) return false;
             if (m == InputConstants.MOUSE_BUTTON_RIGHT) {
                 BlockHitResult rayTrace = schemaRenderer.lastRayTrace();
                 if (rayTrace != null && rayTrace.getType() == HitResult.Type.BLOCK) {
@@ -183,7 +194,8 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
                     ItemStack picked = state.getCloneItemStack(rayTrace, level, rayTrace.getBlockPos(),
                             this.getContext().getMC().player);
                     return com.gregtechceu.gtceu.integration.recipeviewer.GTViewerLookup.show(picked,
-                            net.minecraft.client.gui.screens.Screen.hasShiftDown());
+                            net.minecraft.client.gui.screens.Screen.hasShiftDown(),
+                            terminal ? com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior::reopen : null);
                 }
                 return false;
             }
@@ -324,6 +336,7 @@ public class MultiblockPreviewWidget extends ParentWidget<MultiblockPreviewWidge
             }
         }
 
+                .listenGuiAction(trackPress)
                 .listenGuiAction(setBlockOnClick)
                 .tooltipDynamic(text -> {
                     BlockHitResult hit = schemaRenderer.lastRayTrace();

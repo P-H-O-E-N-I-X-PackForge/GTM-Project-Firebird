@@ -224,15 +224,32 @@ public class TerminalBehavior implements IInteractionItem, IItemUIHolder, IAddIn
         }
 
         if (level.isClientSide) {
-            PlayerInventoryGuiData<?> guiData = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null,
-                    usedHand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().selected);
-            Optional<ModularPanel<?>> clientPanel = clientPanel(player.getItemInHand(usedHand), usedHand);
-            if (clientPanel.isEmpty()) {
+            if (!openScreen(player, usedHand)) {
                 return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), true);
             }
-            ClientGUI.open(createScreen(guiData, clientPanel.get()));
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(usedHand), level.isClientSide);
+    }
+
+    private static @Nullable TerminalBehavior lastUsed;
+    private static InteractionHand lastHand = InteractionHand.MAIN_HAND;
+
+    private boolean openScreen(Player player, InteractionHand hand) {
+        PlayerInventoryGuiData<?> guiData = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null,
+                hand == InteractionHand.OFF_HAND ? Inventory.SLOT_OFFHAND : player.getInventory().selected);
+        Optional<ModularPanel<?>> clientPanel = clientPanel(player.getItemInHand(hand), hand);
+        if (clientPanel.isEmpty()) return false;
+        lastUsed = this;
+        lastHand = hand;
+        ClientGUI.open(createScreen(guiData, clientPanel.get()));
+        return true;
+    }
+
+    /** Opens the terminal screen again, as after the recipe viewer that a block of its preview opened is closed. */
+    public static void reopen() {
+        Player player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null || lastUsed == null || !lastUsed.shouldOpenUI(player.getItemInHand(lastHand))) return;
+        lastUsed.openScreen(player, lastHand);
     }
 
     private Optional<ModularPanel<?>> clientPanel(ItemStack item, InteractionHand hand) {
